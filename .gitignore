@@ -1,0 +1,50 @@
+.DS_Store
+
+# Secrets et variables d'environnement locales (ne jamais commiter)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.kubeconfig
+kubeconfig
+id_rsa
+id_ed25519
+
+# Terraform / OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Ansible
+*.retry
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Go
+*.exe
+*.test
+*.out
+*.prof
+
+# Journaux et fichiers temporaires
+*.log
+*.tmp
+*.bak

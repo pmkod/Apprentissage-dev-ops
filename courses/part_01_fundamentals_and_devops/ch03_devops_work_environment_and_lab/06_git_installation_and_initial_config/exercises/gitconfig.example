@@ -1,0 +1,71 @@
+# ==============================================================================
+# Modèle commenté de configuration globale Git (~/.gitconfig)
+# Point 3.6 — Installation et configuration initiale de Git
+#
+# USAGE :
+#   1. Copier les sections pertinentes dans ~/.gitconfig
+#   2. Remplacer les valeurs d'exemple (nom, email, chemins de clés)
+#   3. Tester en lecture seule avant copie :
+#      GIT_CONFIG_GLOBAL=./gitconfig.example git config --list --global
+# ==============================================================================
+
+[user]
+    # Identité inscrite dans les métadonnées des commits (valeurs d'exemple)
+    name = Alex Martin
+    email = alex.martin@example.com
+    # Clé publique SSH utilisée pour signer les commits (Git >= 2.34)
+    signingkey = ~/.ssh/id_ed25519_git.pub
+
+[init]
+    # Nom de la branche initiale créée par `git init`
+    defaultBranch = main
+
+[core]
+    # Éditeur pour les messages de commit et les rebases interactifs
+    editor = vim
+    # Convertit CRLF -> LF au commit, ne modifie pas les fichiers au checkout (Linux/macOS)
+    autocrlf = input
+    # Exclusions personnelles globales (.DS_Store, *.swp, etc.)
+    excludesFile = ~/.gitignore_global
+
+[pull]
+    # Refuse toute fusion implicite en cas de divergence : force une action explicite
+    ff = only
+
+[fetch]
+    # Supprime localement les références de branches supprimées sur le dépôt distant
+    prune = true
+    pruneTags = true
+
+[push]
+    # Pousse uniquement la branche courante et configure automatiquement le suivi upstream
+    default = simple
+    autoSetupRemote = true
+
+[diff]
+    # Algorithme plus lisible sur les déplacements de blocs de code/YAML
+    algorithm = histogram
+    colorMoved = default
+
+[merge]
+    # Affiche la base commune en plus des deux côtés lors d'un conflit
+    conflictStyle = zdiff3
+
+[rerere]
+    # Mémorise les résolutions de conflits répétitifs lors de rebases
+    enabled = true
+
+[gpg]
+    # Signature cryptographique des commits via OpenSSH (nécessite Git >= 2.34)
+    format = ssh
+
+[commit]
+    # Active la signature automatique de chaque commit (décommenter une fois la clé prête)
+    # gpgsign = true
+    # Affiche le diff complet dans l'éditeur de message de commit (non inclus dans le message)
+    verbose = true
+
+# --- Inclusion conditionnelle par répertoire (exemple contexte professionnel) -
+# Toute opération Git dans ~/work/ surcharge automatiquement user.email / signingkey
+# [includeIf "gitdir:~/work/"]
+#     path = ~/.gitconfig-work

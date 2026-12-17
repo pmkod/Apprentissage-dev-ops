@@ -1,0 +1,67 @@
+# ==============================================================================
+# Modèle commenté de configuration client OpenSSH (~/.ssh/config)
+# Point 3.4 — Configuration de SSH : clés asymétriques, ~/.ssh/config et agent
+#
+# USAGE :
+#   1. Copier les blocs utiles dans ~/.ssh/config
+#   2. Adapter les adresses IP, utilisateurs et chemins de clés
+#   3. Appliquer les permissions strictes : chmod 600 ~/.ssh/config
+#
+# NOTE : Toutes les adresses IP ci-dessous appartiennent aux plages réservées
+# à la documentation (RFC 5737 : 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+# ==============================================================================
+
+# --- 1. Serveur de laboratoire local (VM Ubuntu / Debian) ---------------------
+Host lab-srv01
+    HostName 192.0.2.10
+    User devops
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519_lab
+    IdentitiesOnly yes
+
+# --- 2. Hôte bastion (point d'entrée vers un réseau privé) --------------------
+Host lab-bastion
+    HostName 198.51.100.20
+    User ops-admin
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519_bastion
+    IdentitiesOnly yes
+    # Ne PAS activer ForwardAgent yes sur un bastion ; utiliser ProxyJump ci-dessous
+
+# --- 3. Serveur interne accessible uniquement via le bastion ------------------
+Host lab-app-internal
+    HostName 203.0.113.30
+    User devops
+    Port 22
+    ProxyJump lab-bastion
+    IdentityFile ~/.ssh/id_ed25519_lab
+    IdentitiesOnly yes
+
+# --- 4. Forge Git (exemple GitHub avec clé dédiée) ----------------------------
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_git
+    IdentitiesOnly yes
+
+# --- 5. Valeurs par défaut globales (TOUJOURS placer Host * en fin de fichier) -
+# OpenSSH applique la PREMIÈRE valeur rencontrée pour chaque directive.
+Host *
+    # Maintenir la connexion active à travers les pare-feu/NAT (envoi toutes les 60 s)
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+
+    # Ne pas exposer l'agent SSH sur les serveurs distants par défaut
+    ForwardAgent no
+
+    # Limiter l'authentification aux clés explicitement déclarées
+    IdentitiesOnly yes
+
+    # Ajouter la clé dans l'agent à la première utilisation (OpenSSH 7.2+)
+    AddKeysToAgent yes
+
+    # Décommenter sur macOS uniquement pour mémoriser la passphrase dans Keychain :
+    # UseKeychain yes
+
+    # Hacher les noms d'hôtes dans ~/.ssh/known_hosts (réduit l'exposition en cas de fuite)
+    HashKnownHosts yes
